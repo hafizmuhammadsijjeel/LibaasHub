@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout - LibaasHub</title>
+<script>
+  if(!localStorage.getItem("loggedInUser")){
+    window.location.href = "login.html";
+  }
+</script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  body{font-family:Arial,sans-serif}
+  .topbar{background:#000;color:#fff;font-size:13px;padding:6px 0}
+  .logo{font-size:28px;font-weight:bold;color:#000}
+  .logo span{color:#e91e63}
+  .page-banner{background:#f7e8d8;padding:40px 0;text-align:center}
+  .order-img{width:55px;height:60px;object-fit:cover;border-radius:6px}
+  footer{background:#000;color:#ccc;padding:40px 0 20px}
+  footer a{color:#ccc;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="topbar text-center">Free Delivery on Orders Over Rs. 3000 | Winter Sale Up to 50% OFF</div>
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand logo" href="index.html">Libaas<span>Hub</span></a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html?cat=Men">Men</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html?cat=Women">Women</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html?cat=Kids">Kids</a></li>
+        <li class="nav-item"><a class="nav-link" href="index.html#contact">Contact</a></li>
+      </ul>
+      <a href="cart.html" class="btn btn-outline-dark position-relative me-2">
+        <i class="fa fa-cart-shopping"></i>
+        <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+      </a>
+      <a href="login.html" class="btn btn-dark">Login</a>
+    </div>
+  </div>
+</nav>
+
+<section class="page-banner">
+  <h1 class="fw-bold">Checkout</h1>
+  <p class="text-muted">Home / Cart / Checkout</p>
+</section>
+
+<section class="container my-5">
+  <div id="emptyMsg" class="text-center d-none">
+    <h3>Your cart is empty</h3>
+    <p class="text-muted">Add some products before placing an order.</p>
+    <a href="shop.html" class="btn btn-dark btn-lg mt-3">Start Shopping</a>
+  </div>
+
+  <div class="row" id="checkoutSection">
+    <div class="col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h4 class="fw-bold mb-4">Delivery Details</h4>
+          <form id="checkoutForm" novalidate>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Full Name *</label>
+                <input type="text" id="name" class="form-control" placeholder="Enter your full name">
+                <div class="invalid-feedback">Name must contain letters only</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Phone Number *</label>
+                <input type="text" id="phone" class="form-control" placeholder="0300-1234567">
+                <div class="invalid-feedback">Enter a valid number starting with 03 (11 digits)</div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email *</label>
+              <input type="email" id="email" class="form-control" placeholder="example@gmail.com">
+              <div class="invalid-feedback">Enter a valid email, e.g. ali@gmail.com</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Address *</label>
+              <textarea id="address" class="form-control" rows="2" placeholder="House number, street, area"></textarea>
+              <div class="invalid-feedback">Address is required</div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">City *</label>
+                <select id="city" class="form-select">
+                  <option value="">Select your city</option>
+                  <option>Karachi</option><option>Lahore</option><option>Islamabad</option>
+                  <option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option><option>Other</option>
+                </select>
+                <div class="invalid-feedback">Please select a city</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Postal Code</label>
+                <input type="text" id="postal" class="form-control" placeholder="75000">
+              </div>
+            </div>
+
+            <h5 class="fw-bold mt-4 mb-3">Payment Method</h5>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="payment" value="Cash on Delivery" checked>
+              <label class="form-check-label"><i class="fa fa-money-bill"></i> Cash on Delivery</label>
+            </div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="payment" value="Debit/Credit Card">
+              <label class="form-check-label"><i class="fa fa-credit-card"></i> Debit / Credit Card</label>
+            </div>
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="radio" name="payment" value="EasyPaisa / JazzCash">
+              <label class="form-check-label"><i class="fa fa-mobile-screen"></i> EasyPaisa / JazzCash</label>
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-lg w-100">Place Order</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h4 class="fw-bold mb-3">Your Order</h4>
+          <div id="orderItems"></div>
+          <hr>
+          <p class="d-flex justify-content-between"><span>Subtotal:</span> <b id="subtotal">Rs. 0</b></p>
+          <p class="d-flex justify-content-between"><span>Delivery:</span> <b id="delivery">Rs. 0</b></p>
+          <hr>
+          <h5 class="d-flex justify-content-between"><span>Total:</span> <b id="grandTotal">Rs. 0</b></h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal fade" id="successModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4">
+      <i class="fa fa-circle-check fa-4x text-success mb-3"></i>
+      <h3 class="fw-bold">Order Placed Successfully!</h3>
+      <p id="successText" class="text-muted"></p>
+      <a href="index.html" class="btn btn-dark btn-lg">Go to Home Page</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4"><h4 class="text-white">LibaasHub</h4><p>Pakistan's own clothing store. Quality clothes at fair prices.</p></div>
+      <div class="col-md-4"><h5 class="text-white">Quick Links</h5>
+        <a href="index.html">Home</a><br><a href="shop.html">Shop</a><br><a href="cart.html">Cart</a><br><a href="login.html">Login</a></div>
+      <div class="col-md-4"><h5 class="text-white">Contact</h5>
+        <p>Karachi, Pakistan<br>Phone: 0300-1234567<br>Email: info@libaashub.pk</p></div>
+    </div>
+    <hr><p class="text-center mb-0">© 2026 LibaasHub. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let grandTotal = 0;
+
+function showOrder(){
+  if(cart.length == 0){
+    $("#emptyMsg").removeClass("d-none");
+    $("#checkoutSection").addClass("d-none");
+    return;
+  }
+  let html = "", subtotal = 0;
+  cart.forEach(item => {
+    subtotal += item.price * item.qty;
+    html += `<div class="d-flex align-items-center gap-3 mb-3">
+      <img src="${item.img}" class="order-img">
+      <div class="flex-grow-1"><b>${item.name}</b><br><small class="text-muted">Qty: ${item.qty}</small></div>
+      <b>Rs. ${item.price * item.qty}</b>
+    </div>`;
+  });
+  let delivery = subtotal >= 3000 ? 0 : 250;
+  grandTotal = subtotal + delivery;
+  $("#orderItems").html(html);
+  $("#subtotal").text("Rs. " + subtotal);
+  $("#delivery").text(delivery == 0 ? "FREE" : "Rs. " + delivery);
+  $("#grandTotal").text("Rs. " + grandTotal);
+  $("#cartCount").text(cart.reduce((sum,x)=>sum+x.qty,0));
+}
+
+function checkField(id, valid){
+  $(id).toggleClass("is-invalid", !valid).toggleClass("is-valid", valid);
+  return valid;
+}
+
+$("#checkoutForm").submit(function(e){
+  e.preventDefault();
+
+  let name = $("#name").val().trim();
+  let phone = $("#phone").val().replace(/[^0-9]/g, "");
+  let email = $("#email").val().trim();
+  let address = $("#address").val().trim();
+  let city = $("#city").val();
+  let payment = $("input[name='payment']:checked").val();
+
+  let ok = true;
+  ok = checkField("#name", /^[A-Za-z ]{3,}$/.test(name)) && ok;
+  ok = checkField("#phone", /^03[0-9]{9}$/.test(phone)) && ok;
+  ok = checkField("#email", /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|pk|net|org|edu)$/i.test(email)) && ok;
+  ok = checkField("#address", address.length >= 10) && ok;
+  ok = checkField("#city", city != "") && ok;
+
+  if(!ok){
+    alert("Please fix the highlighted fields.");
+    return;
+  }
+
+  let orderNo = "LH" + Math.floor(100000 + Math.random() * 900000);
+  $("#successText").html(
+    "Thank you <b>" + name + "</b>!<br>" +
+    "Order No: <b>" + orderNo + "</b><br>" +
+    "Total: <b>Rs. " + grandTotal + "</b> (" + payment + ")<br>" +
+    "Your order will be delivered to " + city + " in 3-5 days."
+  );
+
+  localStorage.removeItem("cart");
+  new bootstrap.Modal("#successModal").show();
+});
+
+showOrder();
+</script>
+</body>
+</html>

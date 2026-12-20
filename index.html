@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibaasHub - Clothing Store</title>
+<script>
+  if(!localStorage.getItem("loggedInUser")){
+    window.location.href = "login.html";
+  }
+</script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  body{font-family:Arial,sans-serif}
+  .topbar{background:#000;color:#fff;font-size:13px;padding:6px 0}
+  .logo{font-size:28px;font-weight:bold;color:#000}
+  .logo span{color:#e91e63}
+  .hero{background:#f7e8d8;padding:60px 0}
+  .hero h1{font-size:52px;font-weight:bold}
+  .hero img{width:100%;height:420px;object-fit:cover;border-radius:10px}
+  .cat-card img{width:100%;height:260px;object-fit:cover}
+  .cat-card{position:relative;overflow:hidden;border-radius:10px;cursor:pointer}
+  .cat-name{position:absolute;bottom:15px;left:15px;background:#fff;padding:6px 18px;font-weight:bold;border-radius:20px}
+  .product-card img{width:100%;height:280px;object-fit:cover}
+  .old-price{text-decoration:line-through;color:gray;font-size:14px}
+  .sale{background:#111;color:#fff;padding:50px 0;text-align:center}
+  footer{background:#000;color:#ccc;padding:40px 0 20px}
+  footer a{color:#ccc;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="topbar text-center">Free Delivery on Orders Over Rs. 3000 | Winter Sale Up to 50% OFF</div>
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand logo" href="index.html">Libaas<span>Hub</span></a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link fw-bold" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html?cat=Men">Men</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html?cat=Women">Women</a></li>
+        <li class="nav-item"><a class="nav-link" href="shop.html?cat=Kids">Kids</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+      <form class="d-flex me-2" onsubmit="searchProduct(event)">
+        <input type="text" id="navSearch" class="form-control" placeholder="Search products...">
+        <button class="btn btn-dark ms-1" type="submit"><i class="fa fa-search"></i></button>
+      </form>
+      <a href="cart.html" class="btn btn-outline-dark position-relative me-2">
+        <i class="fa fa-cart-shopping"></i>
+        <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+      </a>
+      <a href="login.html" class="btn btn-dark">Login</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <p class="text-danger fw-bold">NEW ARRIVAL 2026</p>
+        <h1>Men Winter<br>Collection</h1>
+        <p class="text-muted">Premium kurtas, jackets and jeans. Style with comfort.</p>
+        <a href="shop.html" class="btn btn-dark btn-lg">Shop Now</a>
+      </div>
+      <div class="col-md-6">
+        <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800" alt="Clothes">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container my-5">
+  <h2 class="text-center fw-bold mb-4">Shop By Category</h2>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="cat-card" onclick="location.href='shop.html?cat=Men'">
+      <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600"><div class="cat-name">Men</div></div></div>
+    <div class="col-md-4"><div class="cat-card" onclick="location.href='shop.html?cat=Women'">
+      <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600"><div class="cat-name">Women</div></div></div>
+    <div class="col-md-4"><div class="cat-card" onclick="location.href='shop.html?cat=Kids'">
+      <img src="https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=600"><div class="cat-name">Kids</div></div></div>
+  </div>
+</section>
+
+<section class="container my-5">
+  <h2 class="text-center fw-bold mb-4">Featured Products</h2>
+  <div class="row g-3" id="featuredProducts"></div>
+</section>
+
+<section class="sale">
+  <h2 class="fw-bold">Winter Sale - Flat 30% OFF</h2>
+  <p>Limited time offer, order now</p>
+  <a href="shop.html" class="btn btn-light btn-lg">Shop Sale</a>
+</section>
+
+<section class="container my-5">
+  <h2 class="text-center fw-bold mb-4">New Arrivals</h2>
+  <div class="row g-3" id="newProducts"></div>
+</section>
+
+<section class="container my-5" id="map">
+  <h2 class="text-center fw-bold mb-2">Visit Our Store</h2>
+  <p class="text-center text-muted mb-4">LibaasHub, Karachi, Pakistan</p>
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="fw-bold"><i class="fa fa-location-dot text-danger"></i> Address</h5>
+          <p>Shop No. 12, Tariq Road,<br>Karachi, Pakistan</p>
+          <h5 class="fw-bold mt-4"><i class="fa fa-phone text-danger"></i> Phone</h5>
+          <p>0300-1234567</p>
+          <h5 class="fw-bold mt-4"><i class="fa fa-clock text-danger"></i> Timing</h5>
+          <p>Mon - Sat: 10 AM - 10 PM<br>Sunday: 2 PM - 10 PM</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=Tariq+Road+Karachi" target="_blank" class="btn btn-dark w-100">
+            <i class="fa fa-diamond-turn-right"></i> Get Directions
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8 mb-3">
+      <iframe src="https://www.google.com/maps?q=Tariq%20Road%20Karachi&output=embed" width="100%" height="420" style="border:0;border-radius:10px" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4"><h4 class="text-white">LibaasHub</h4><p>Pakistan's own clothing store. Quality clothes at fair prices.</p></div>
+      <div class="col-md-4"><h5 class="text-white">Quick Links</h5>
+        <a href="index.html">Home</a><br><a href="shop.html">Shop</a><br><a href="cart.html">Cart</a><br><a href="login.html">Login</a></div>
+      <div class="col-md-4"><h5 class="text-white">Contact</h5>
+        <p>Karachi, Pakistan<br>Phone: 0300-1234567<br>Email: info@libaashub.pk</p></div>
+    </div>
+    <hr><p class="text-center mb-0">© 2026 LibaasHub. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let products = [
+  {id:1, name:"Men Black Kurta", price:3500, oldPrice:5000, category:"Men", img:"https://images.unsplash.com/photo-1617137968427-85924c800a22?w=500"},
+  {id:2, name:"Women Printed Kurti", price:2800, oldPrice:4000, category:"Women", img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"},
+  {id:3, name:"Men Denim Jeans", price:4200, oldPrice:6000, category:"Men", img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=500"},
+  {id:4, name:"Women Summer Dress", price:4500, oldPrice:6500, category:"Women", img:"https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=500"},
+  {id:5, name:"Men White Shirt", price:3000, oldPrice:4500, category:"Men", img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500"},
+  {id:6, name:"Kids T-Shirt", price:1500, oldPrice:2200, category:"Kids", img:"https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=500"},
+  {id:7, name:"Men Hoodie", price:3800, oldPrice:5500, category:"Men", img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500"},
+  {id:8, name:"Women Abaya", price:5500, oldPrice:8000, category:"Women", img:"https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500"}
+];
+
+function productCard(p){
+  return `<div class="col-md-3 col-6">
+    <div class="card product-card h-100 shadow-sm">
+      <img src="${p.img}">
+      <div class="card-body text-center">
+        <h6>${p.name}</h6>
+        <p><b>Rs. ${p.price}</b> <span class="old-price">Rs. ${p.oldPrice}</span></p>
+        <button class="btn btn-dark w-100" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    </div></div>`;
+}
+
+$("#featuredProducts").html(products.slice(0,4).map(productCard).join(""));
+$("#newProducts").html(products.slice(4,8).map(productCard).join(""));
+
+function searchProduct(event){
+  event.preventDefault();
+  let word = $("#navSearch").val();
+  window.location.href = "shop.html?search=" + word;
+}
+
+function addToCart(id){
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let item = cart.find(x => x.id == id);
+  if(item){ item.qty++; }
+  else { let p = products.find(x => x.id == id); cart.push({...p, qty:1}); }
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+  alert("Product added to cart!");
+}
+function updateCartCount(){
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  $("#cartCount").text(cart.reduce((sum,x)=>sum+x.qty,0));
+}
+updateCartCount();
+</script>
+</body>
+</html>
