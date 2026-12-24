@@ -16,15 +16,20 @@
   .topbar{background:#000;color:#fff;font-size:13px;padding:6px 0}
   .logo{font-size:28px;font-weight:bold;color:#000}
   .logo span{color:#e91e63}
+  .text-pink{color:#e91e63}
   .auth-card{max-width:450px;margin:50px auto;border:none;border-radius:15px}
   .nav-tabs .nav-link{color:#000;font-weight:bold}
   .nav-tabs .nav-link.active{background:#000;color:#fff}
   footer{background:#000;color:#ccc;padding:40px 0 20px;margin-top:50px}
   footer a{color:#ccc;text-decoration:none}
+  .toast-box{position:fixed;top:20px;right:20px;z-index:9999;min-width:280px;max-width:90vw}
+  .pass-error{display:none}
+  .pass-error.show{display:block}
 </style>
 </head>
 <body>
 
+<div class="toast-box" id="toastBox"></div>
 <div class="topbar text-center">Free Delivery on Orders Over Rs. 3000 | Winter Sale Up to 50% OFF</div>
 
 <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
@@ -54,7 +59,7 @@
 <div class="container">
   <div class="card auth-card shadow">
     <div class="card-body p-4">
-      <h3 class="text-center fw-bold">Libaas<span style="color:#e91e63">Hub</span></h3>
+      <h3 class="text-center fw-bold">Libaas<span class="text-pink">Hub</span></h3>
       <p class="text-center text-muted mb-4">Welcome back!</p>
 
       <ul class="nav nav-tabs nav-fill mb-4">
@@ -64,6 +69,7 @@
 
       <div class="tab-content">
         <div class="tab-pane fade show active" id="loginTab">
+          <div id="loginError" class="alert alert-danger d-none"></div>
           <form id="loginForm" novalidate>
             <div class="mb-3">
               <label class="form-label">Email</label>
@@ -76,14 +82,14 @@
                 <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password">
                 <button type="button" class="btn btn-outline-secondary" onclick="togglePass('loginPassword', this)"><i class="fa fa-eye"></i></button>
               </div>
-              <div class="invalid-feedback d-block" id="loginPassError" style="display:none !important">Password must be at least 6 characters</div>
+              <div class="invalid-feedback pass-error" id="loginPassError">Password must be at least 6 characters</div>
             </div>
             <div class="d-flex justify-content-between mb-3">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="remember">
                 <label class="form-check-label">Remember me</label>
               </div>
-              <a href="#" onclick="alert('Password reset link has been sent to your email (demo)'); return false;">Forgot Password?</a>
+              <a href="#" onclick="forgotPassword(); return false;">Forgot Password?</a>
             </div>
             <button type="submit" class="btn btn-dark w-100 btn-lg">Login</button>
             <p class="text-center mt-3 text-muted small">Demo account: <b>demo@gmail.com</b> / <b>123456</b></p>
@@ -91,6 +97,7 @@
         </div>
 
         <div class="tab-pane fade" id="registerTab">
+          <div id="registerError" class="alert alert-danger d-none"></div>
           <form id="registerForm" novalidate>
             <div class="mb-3">
               <label class="form-label">Full Name</label>
@@ -100,7 +107,7 @@
             <div class="mb-3">
               <label class="form-label">Email</label>
               <input type="email" id="regEmail" class="form-control" placeholder="ali@gmail.com">
-              <div class="invalid-feedback">Enter a valid email, e.g. ali@gmail.com</div>
+              <div class="invalid-feedback" id="regEmailError">Enter a valid email, e.g. ali@gmail.com</div>
             </div>
             <div class="mb-3">
               <label class="form-label">Phone</label>
@@ -113,7 +120,7 @@
                 <input type="password" id="regPassword" class="form-control" placeholder="At least 6 characters">
                 <button type="button" class="btn btn-outline-secondary" onclick="togglePass('regPassword', this)"><i class="fa fa-eye"></i></button>
               </div>
-              <div class="invalid-feedback d-block" id="regPassError" style="display:none !important">Password must be at least 6 characters</div>
+              <div class="invalid-feedback pass-error" id="regPassError">Password must be at least 6 characters</div>
             </div>
             <div class="mb-3">
               <label class="form-label">Confirm Password</label>
@@ -147,6 +154,24 @@
 <script>
 let emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|pk|net|org|edu)$/i;
 
+function showToast(message, type){
+  let color = type == "error" ? "bg-danger" : "bg-dark";
+  $("#toastBox").html(`<div class="alert ${color} text-white shadow d-flex justify-content-between"><span>${message}</span><button class="btn-close btn-close-white" onclick="$('#toastBox').html('')"></button></div>`);
+  setTimeout(function(){ $("#toastBox").html(""); }, 4000);
+}
+
+function forgotPassword(){
+  let email = $("#loginEmail").val().trim();
+  if(!emailRegex.test(email)){
+    checkField("#loginEmail", false);
+    $("#loginError").text("Enter your email first, then click Forgot Password.").removeClass("d-none");
+    $("#loginEmail").focus();
+    return;
+  }
+  $("#loginError").addClass("d-none");
+  showToast("Password reset link has been sent to your email (demo)", "success");
+}
+
 function checkField(id, valid){
   $(id).toggleClass("is-invalid", !valid).toggleClass("is-valid", valid);
   return valid;
@@ -157,6 +182,11 @@ function togglePass(id, btn){
   btn.innerHTML = input.type == "password" ? '<i class="fa fa-eye"></i>' : '<i class="fa fa-eye-slash"></i>';
 }
 
+$("input").on("input", function(){
+  $(this).removeClass("is-invalid");
+  $("#loginError, #registerError").addClass("d-none");
+});
+
 $("#registerForm").submit(function(e){
   e.preventDefault();
   let name = $("#regName").val().trim();
@@ -165,25 +195,33 @@ $("#registerForm").submit(function(e){
   let pass = $("#regPassword").val();
   let confirm = $("#regConfirm").val();
 
+  $("#regEmailError").text("Enter a valid email, e.g. ali@gmail.com");
+
   let ok = true;
   ok = checkField("#regName", /^[A-Za-z ]{3,}$/.test(name)) && ok;
   ok = checkField("#regEmail", emailRegex.test(email)) && ok;
   ok = checkField("#regPhone", /^03[0-9]{9}$/.test(phone)) && ok;
   $("#regPassword").toggleClass("is-invalid", pass.length < 6);
-  $("#regPassError").attr("style", pass.length < 6 ? "display:block !important" : "display:none !important");
+  $("#regPassError").toggleClass("show", pass.length < 6);
   if(pass.length < 6) ok = false;
   ok = checkField("#regConfirm", confirm == pass && confirm != "") && ok;
 
-  if(!ok) return;
+  if(!ok){
+    $("#registerError").text("Please fix the highlighted fields.").removeClass("d-none");
+    return;
+  }
 
   let users = JSON.parse(localStorage.getItem("users")) || [];
   if(users.find(u => u.email == email)){
-    alert("This email is already registered. Please login.");
+    $("#regEmail").addClass("is-invalid").removeClass("is-valid");
+    $("#regEmailError").text("This email is already registered. Please login.");
+    $("#registerError").text("This email is already registered. Please login.").removeClass("d-none");
+    $("#regEmail").focus();
     return;
   }
   users.push({name, email, phone, password: pass});
   localStorage.setItem("users", JSON.stringify(users));
-  alert("Registration successful, " + name + "! Please login now.");
+  showToast("Registration successful, " + name + "! Please login now.", "success");
   $("#loginEmail").val(email);
   document.querySelector('[data-bs-target="#loginTab"]').click();
 });
@@ -196,9 +234,12 @@ $("#loginForm").submit(function(e){
   let ok = true;
   ok = checkField("#loginEmail", emailRegex.test(email)) && ok;
   $("#loginPassword").toggleClass("is-invalid", pass.length < 6);
-  $("#loginPassError").attr("style", pass.length < 6 ? "display:block !important" : "display:none !important");
+  $("#loginPassError").toggleClass("show", pass.length < 6);
   if(pass.length < 6) ok = false;
-  if(!ok) return;
+  if(!ok){
+    $("#loginError").text("Please fix the highlighted fields.").removeClass("d-none");
+    return;
+  }
 
   let users = JSON.parse(localStorage.getItem("users")) || [];
   users.push({name:"Demo User", email:"demo@gmail.com", password:"123456"});
@@ -206,10 +247,12 @@ $("#loginForm").submit(function(e){
   let user = users.find(u => u.email == email && u.password == pass);
   if(user){
     localStorage.setItem("loggedInUser", JSON.stringify({name:user.name, email:user.email}));
-    alert("Welcome " + user.name + "! You are logged in.");
-    window.location.href = "index.html";
+    showToast("Welcome " + user.name + "! You are logged in.", "success");
+    setTimeout(function(){ window.location.href = "index.html"; }, 800);
   } else {
-    alert("Invalid email or password. Please register first.");
+    $("#loginEmail, #loginPassword").addClass("is-invalid").removeClass("is-valid");
+    $("#loginError").text("Invalid email or password. Please register first.").removeClass("d-none");
+    showToast("Invalid email or password.", "error");
   }
 });
 
