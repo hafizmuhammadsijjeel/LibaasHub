@@ -20,9 +20,12 @@
   .cart-img{width:80px;height:90px;object-fit:cover;border-radius:8px}
   footer{background:#000;color:#ccc;padding:40px 0 20px}
   footer a{color:#ccc;text-decoration:none}
+  .toast-box{position:fixed;top:20px;right:20px;z-index:9999;min-width:280px;max-width:90vw}
 </style>
 </head>
 <body>
+
+<div class="toast-box" id="toastBox"></div>
 
 <div class="topbar text-center">Free Delivery on Orders Over Rs. 3000 | Winter Sale Up to 50% OFF</div>
 
@@ -112,9 +115,30 @@
 function getCart(){ return JSON.parse(localStorage.getItem("cart")) || []; }
 function saveCart(cart){ localStorage.setItem("cart", JSON.stringify(cart)); }
 
+let lastCartBackup = null;
+
+function showToast(message, type){
+  let color = type == "error" ? "bg-danger" : "bg-dark";
+  let undoBtn = lastCartBackup ? `<button class="btn btn-sm btn-light ms-2" onclick="undoCart()">Undo</button>` : "";
+  $("#toastBox").html(`
+    <div class="alert ${color} text-white shadow d-flex align-items-center justify-content-between mb-2">
+      <span>${message}</span>
+      <span>${undoBtn}<button class="btn-close btn-close-white ms-2" onclick="$('#toastBox').html('')"></button></span>
+    </div>`);
+  setTimeout(function(){ $("#toastBox").html(""); lastCartBackup = null; }, 4000);
+}
+
+function undoCart(){
+  if(lastCartBackup){
+    saveCart(lastCartBackup);
+    lastCartBackup = null;
+    $("#toastBox").html("");
+    showCart();
+  }
+}
+
 function showCart(){
   let cart = getCart();
-
   if(cart.length == 0){
     $("#emptyCart").removeClass("d-none");
     $("#cartSection").addClass("d-none");
@@ -154,7 +178,6 @@ function showCart(){
   $("#delivery").text(delivery == 0 ? "FREE" : "Rs. " + delivery);
   $("#grandTotal").text("Rs. " + (subtotal + delivery));
   $("#freeMsg").text(subtotal > 0 && subtotal < 3000 ? "Add Rs. " + (3000 - subtotal) + " more to get FREE delivery!" : "");
-
   $("#cartCount").text(cart.reduce((sum,x)=>sum+x.qty,0));
 }
 
@@ -168,17 +191,18 @@ function changeQty(id, change){
 }
 
 function removeItem(id){
-  if(confirm("Remove this product from cart?")){
-    saveCart(getCart().filter(x => x.id != id));
-    showCart();
-  }
+  lastCartBackup = getCart();
+  saveCart(getCart().filter(x => x.id != id));
+  showCart();
+  showToast("Product removed from cart", "success");
 }
 
 function clearCart(){
-  if(confirm("Clear the whole cart?")){
-    localStorage.removeItem("cart");
-    showCart();
-  }
+  if(getCart().length == 0) return;
+  lastCartBackup = getCart();
+  localStorage.removeItem("cart");
+  showCart();
+  showToast("Cart cleared", "success");
 }
 
 showCart();
