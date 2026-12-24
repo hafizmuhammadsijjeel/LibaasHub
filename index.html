@@ -27,10 +27,14 @@
   .sale{background:#111;color:#fff;padding:50px 0;text-align:center}
   footer{background:#000;color:#ccc;padding:40px 0 20px}
   footer a{color:#ccc;text-decoration:none}
+  .map-frame{border:0;border-radius:10px}
+  .toast-box{position:fixed;top:20px;right:20px;z-index:9999;min-width:280px;max-width:90vw}
+  .carousel-control-prev-icon,.carousel-control-next-icon{background-color:#000;border-radius:50%;padding:12px;background-size:50%}
 </style>
 </head>
 <body>
 
+<div class="toast-box" id="toastBox"></div>
 <div class="topbar text-center">Free Delivery on Orders Over Rs. 3000 | Winter Sale Up to 50% OFF</div>
 
 <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
@@ -125,7 +129,7 @@
       </div>
     </div>
     <div class="col-md-8 mb-3">
-      <iframe src="https://www.google.com/maps?q=Tariq%20Road%20Karachi&output=embed" width="100%" height="420" style="border:0;border-radius:10px" loading="lazy"></iframe>
+      <iframe class="map-frame" src="https://www.google.com/maps?q=Tariq%20Road%20Karachi&output=embed" width="100%" height="420" loading="lazy"></iframe>
     </div>
   </div>
 </section>
@@ -147,26 +151,32 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 let products = [
-  {id:1, name:"Men Black Kurta", price:3500, oldPrice:5000, category:"Men", img:"https://images.unsplash.com/photo-1617137968427-85924c800a22?w=500"},
-  {id:2, name:"Women Printed Kurti", price:2800, oldPrice:4000, category:"Women", img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"},
-  {id:3, name:"Men Denim Jeans", price:4200, oldPrice:6000, category:"Men", img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=500"},
-  {id:4, name:"Women Summer Dress", price:4500, oldPrice:6500, category:"Women", img:"https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=500"},
-  {id:5, name:"Men White Shirt", price:3000, oldPrice:4500, category:"Men", img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500"},
-  {id:6, name:"Kids T-Shirt", price:1500, oldPrice:2200, category:"Kids", img:"https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=500"},
-  {id:7, name:"Men Hoodie", price:3800, oldPrice:5500, category:"Men", img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500"},
-  {id:8, name:"Women Abaya", price:5500, oldPrice:8000, category:"Women", img:"https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500"}
+  {id:1, name:"Men Black Kurta", price:3500, oldPrice:5000, category:"Men", img:"https://images.unsplash.com/photo-1617137968427-85924c800a22?w=500", imgs:["https://images.unsplash.com/photo-1617137968427-85924c800a22?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:2, name:"Women Printed Kurti", price:2800, oldPrice:4000, category:"Women", img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500", imgs:["https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:3, name:"Men Denim Jeans", price:4200, oldPrice:6000, category:"Men", img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=500", imgs:["https://images.unsplash.com/photo-1542272604-787c3835535d?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:4, name:"Women Summer Dress", price:4500, oldPrice:6500, category:"Women", img:"https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=500", imgs:["https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:5, name:"Men White Shirt", price:3000, oldPrice:4500, category:"Men", img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500", imgs:["https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:6, name:"Kids T-Shirt", price:1500, oldPrice:2200, category:"Kids", img:"https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=500", imgs:["https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:7, name:"Men Hoodie", price:3800, oldPrice:5500, category:"Men", img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500", imgs:["https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]},
+  {id:8, name:"Women Abaya", price:5500, oldPrice:8000, category:"Women", img:"https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500", imgs:["https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500","YAHAN_DUSRI_PIC_KA_LINK","YAHAN_TEESRI_PIC_KA_LINK"]}
 ];
 
+function showToast(message){
+  $("#toastBox").html(`<div class="alert bg-dark text-white shadow d-flex justify-content-between"><span>${message}</span><a href="cart.html" class="text-white fw-bold ms-3">View Cart</a></div>`);
+  setTimeout(function(){ $("#toastBox").html(""); }, 3000);
+}
+
 function productCard(p){
-  return `<div class="col-md-3 col-6">
-    <div class="card product-card h-100 shadow-sm">
-      <img src="${p.img}">
-      <div class="card-body text-center">
-        <h6>${p.name}</h6>
-        <p><b>Rs. ${p.price}</b> <span class="old-price">Rs. ${p.oldPrice}</span></p>
-        <button class="btn btn-dark w-100" onclick="addToCart(${p.id})">Add to Cart</button>
-      </div>
-    </div></div>`;
+  let pics = p.imgs.filter(x => x.startsWith("http"));
+  let sliderId = "slider" + p.id;
+  let slides = pics.map((src,i) => `<div class="carousel-item ${i==0?'active':''}"><img src="${src}" class="d-block w-100"></div>`).join("");
+  let arrows = pics.length > 1 ? `<button class="carousel-control-prev" type="button" data-bs-target="#${sliderId}" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button><button class="carousel-control-next" type="button" data-bs-target="#${sliderId}" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>` : "";
+  return `<div class="col-md-3 col-6"><div class="card product-card h-100 shadow-sm">
+    <div id="${sliderId}" class="carousel slide"><div class="carousel-inner">${slides}</div>${arrows}</div>
+    <div class="card-body text-center"><h6>${p.name}</h6>
+    <p><b>Rs. ${p.price}</b> <span class="old-price">Rs. ${p.oldPrice}</span></p>
+    <button class="btn btn-dark w-100" onclick="addToCart(${p.id}, this)">Add to Cart</button>
+    </div></div></div>`;
 }
 
 $("#featuredProducts").html(products.slice(0,4).map(productCard).join(""));
@@ -174,18 +184,24 @@ $("#newProducts").html(products.slice(4,8).map(productCard).join(""));
 
 function searchProduct(event){
   event.preventDefault();
-  let word = $("#navSearch").val();
-  window.location.href = "shop.html?search=" + word;
+  window.location.href = "shop.html?search=" + encodeURIComponent($("#navSearch").val());
 }
 
-function addToCart(id){
+function addToCart(id, btn){
   let cart = JSON.parse(localStorage.getItem("cart")) || [];
   let item = cart.find(x => x.id == id);
+  let p = products.find(x => x.id == id);
   if(item){ item.qty++; }
-  else { let p = products.find(x => x.id == id); cart.push({...p, qty:1}); }
+  else { cart.push({id:p.id, name:p.name, price:p.price, oldPrice:p.oldPrice, category:p.category, img:p.img, qty:1}); }
   localStorage.setItem("cart", JSON.stringify(cart));
   updateCartCount();
-  alert("Product added to cart!");
+  showToast(p.name + " added to cart");
+  if(btn){
+    let old = btn.innerHTML;
+    btn.innerHTML = "Added ✓";
+    btn.disabled = true;
+    setTimeout(function(){ btn.innerHTML = old; btn.disabled = false; }, 1200);
+  }
 }
 function updateCartCount(){
   let cart = JSON.parse(localStorage.getItem("cart")) || [];
