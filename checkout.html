@@ -20,10 +20,12 @@
   .order-img{width:55px;height:60px;object-fit:cover;border-radius:6px}
   footer{background:#000;color:#ccc;padding:40px 0 20px}
   footer a{color:#ccc;text-decoration:none}
+  .toast-box{position:fixed;top:20px;right:20px;z-index:9999;min-width:280px;max-width:90vw}
 </style>
 </head>
 <body>
 
+<div class="toast-box" id="toastBox"></div>
 <div class="topbar text-center">Free Delivery on Orders Over Rs. 3000 | Winter Sale Up to 50% OFF</div>
 
 <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
@@ -67,6 +69,7 @@
       <div class="card shadow-sm">
         <div class="card-body">
           <h4 class="fw-bold mb-4">Delivery Details</h4>
+          <div id="formError" class="alert alert-danger d-none"></div>
           <form id="checkoutForm" novalidate>
             <div class="row">
               <div class="col-md-6 mb-3">
@@ -103,6 +106,7 @@
               <div class="col-md-6 mb-3">
                 <label class="form-label">Postal Code</label>
                 <input type="text" id="postal" class="form-control" placeholder="75000">
+                <div class="invalid-feedback">Postal code must be 5 digits</div>
               </div>
             </div>
 
@@ -172,6 +176,12 @@
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 let grandTotal = 0;
 
+function showToast(message, type){
+  let color = type == "error" ? "bg-danger" : "bg-dark";
+  $("#toastBox").html(`<div class="alert ${color} text-white shadow d-flex justify-content-between"><span>${message}</span><button class="btn-close btn-close-white" onclick="$('#toastBox').html('')"></button></div>`);
+  setTimeout(function(){ $("#toastBox").html(""); }, 4000);
+}
+
 function showOrder(){
   if(cart.length == 0){
     $("#emptyMsg").removeClass("d-none");
@@ -201,6 +211,11 @@ function checkField(id, valid){
   return valid;
 }
 
+$("#checkoutForm input, #checkoutForm select, #checkoutForm textarea").on("input change", function(){
+  $(this).removeClass("is-invalid");
+  if($(".is-invalid").length == 0) $("#formError").addClass("d-none");
+});
+
 $("#checkoutForm").submit(function(e){
   e.preventDefault();
 
@@ -209,6 +224,7 @@ $("#checkoutForm").submit(function(e){
   let email = $("#email").val().trim();
   let address = $("#address").val().trim();
   let city = $("#city").val();
+  let postal = $("#postal").val().trim();
   let payment = $("input[name='payment']:checked").val();
 
   let ok = true;
@@ -217,12 +233,21 @@ $("#checkoutForm").submit(function(e){
   ok = checkField("#email", /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|pk|net|org|edu)$/i.test(email)) && ok;
   ok = checkField("#address", address.length >= 10) && ok;
   ok = checkField("#city", city != "") && ok;
+  ok = checkField("#postal", postal == "" || /^[0-9]{5}$/.test(postal)) && ok;
+  if(postal == "") $("#postal").removeClass("is-valid is-invalid");
 
   if(!ok){
-    alert("Please fix the highlighted fields.");
+    $("#formError").text("Please fix the highlighted fields.").removeClass("d-none");
+    showToast("Please fix the highlighted fields.", "error");
+    let first = $(".is-invalid").first();
+    if(first.length){
+      first[0].scrollIntoView({behavior:"smooth", block:"center"});
+      first.focus();
+    }
     return;
   }
 
+  $("#formError").addClass("d-none");
   let orderNo = "LH" + Math.floor(100000 + Math.random() * 900000);
   $("#successText").html(
     "Thank you <b>" + name + "</b>!<br>" +
